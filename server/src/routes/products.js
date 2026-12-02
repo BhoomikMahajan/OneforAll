@@ -1,0 +1,12 @@
+import { Router } from 'express';
+import Product from '../models/Product.js';
+import { requireAdmin } from '../middleware/auth.js';
+import { z } from 'zod';
+const router = Router();
+const schema = z.object({ name:z.string().min(2), category:z.string(), unit:z.string().default('1 kg'), price:z.coerce.number().nonnegative(), marketPrice:z.coerce.number().nonnegative(), image:z.string().optional().default(''), description:z.string().optional().default(''), inStock:z.coerce.boolean().optional().default(true), featured:z.coerce.boolean().optional().default(false) });
+router.get('/', async (req,res,next)=>{ try { const q={}; if(req.query.category && req.query.category!=='All Items') q.category=req.query.category; if(req.query.search) q.name={$regex:String(req.query.search).slice(0,80),$options:'i'}; if(req.query.inStock==='true') q.inStock=true; res.json(await Product.find(q).sort({featured:-1,name:1}).limit(200)); } catch(e){next(e);} });
+router.get('/:id', async(req,res,next)=>{try{const p=await Product.findById(req.params.id); if(!p)return res.status(404).json({message:'Product not found'});res.json(p);}catch(e){next(e);}});
+router.post('/', requireAdmin, async(req,res,next)=>{try{const data=schema.parse(req.body);res.status(201).json(await Product.create(data));}catch(e){next(e);}});
+router.put('/:id', requireAdmin, async(req,res,next)=>{try{const data=schema.partial().parse(req.body);const p=await Product.findByIdAndUpdate(req.params.id,data,{new:true,runValidators:true});if(!p)return res.status(404).json({message:'Product not found'});res.json(p);}catch(e){next(e);}});
+router.delete('/:id', requireAdmin, async(req,res,next)=>{try{const p=await Product.findByIdAndDelete(req.params.id);if(!p)return res.status(404).json({message:'Product not found'});res.json({message:'Product deleted'});}catch(e){next(e);}});
+export default router;

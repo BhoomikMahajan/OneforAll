@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import Lead from '../models/Lead.js';
+import { requireAdmin } from '../middleware/auth.js';
+const router=Router();
+const bulkSchema=z.object({societyName:z.string().min(2).max(120),contactPerson:z.string().min(2).max(100),phone:z.string().regex(/^\d{10}$/),flats:z.coerce.number().int().positive().max(100000).optional(),needs:z.string().max(1000).optional().default('')});
+router.post('/bulk',async(req,res,next)=>{try{const lead=await Lead.create({...bulkSchema.parse(req.body),type:'bulk-enquiry'});res.status(201).json({message:'Thanks! Your society enquiry has been received.',id:lead._id});}catch(e){next(e);}});
+router.post('/newsletter',async(req,res,next)=>{try{const email=z.string().email().parse(req.body.email).toLowerCase();const exists=await Lead.findOne({email,type:'newsletter'});if(exists)return res.json({message:'You are already subscribed.'});await Lead.create({email,type:'newsletter',societyName:'Newsletter subscriber',contactPerson:'Subscriber',phone:'0000000000'});res.status(201).json({message:'Subscribed! Look out for the weekly rate list.'});}catch(e){next(e);}});
+router.get('/',requireAdmin,async(req,res,next)=>{try{res.json(await Lead.find().sort({createdAt:-1}).limit(500));}catch(e){next(e);}});
+export default router;

@@ -1,0 +1,11 @@
+import { Router } from 'express';
+import { z } from 'zod';
+import Product from '../models/Product.js';
+import Order from '../models/Order.js';
+import { requireAdmin } from '../middleware/auth.js';
+const router=Router();
+const orderSchema=z.object({customer:z.object({name:z.string().min(2),phone:z.string().regex(/^\d{10}$/),email:z.string().email().optional().or(z.literal(''))}),address:z.string().min(8),paymentMethod:z.enum(['Cash on Delivery','UPI']).default('Cash on Delivery'),items:z.array(z.object({productId:z.string(),quantity:z.coerce.number().int().min(1).max(99)})).min(1)});
+router.post('/',async(req,res,next)=>{try{const input=orderSchema.parse(req.body);const ids=input.items.map(i=>i.productId);const products=await Product.find({_id:{$in:ids},inStock:true});if(products.length!==new Set(ids).size)return res.status(400).json({message:'One or more products are unavailable.'});const items=input.items.map(i=>{const p=products.find(p=>String(p._id)===i.productId);return {product:p._id,name:p.name,quantity:i.quantity,unitPrice:p.price};});const total=items.reduce((s,i)=>s+i.quantity*i.unitPrice,0);const order=await Order.create({...input,items,total});res.status(201).json({message:'Order placed successfully',orderId:order._id,total,status:order.status});}catch(e){next(e);}});
+router.get('/',requireAdmin,async(req,res,next)=>{try{res.json(await Order.find().sort({createdAt:-1}).limit(300));}catch(e){next(e);}});
+router.patch('/:id/status',requireAdmin,async(req,res,next)=>{try{const allowed=['Pending','Confirmed','Packed','Out for delivery','Delivered','Cancelled'];if(!allowed.includes(req.body.status))return res.status(400).json({message:'Invalid status'});const order=await Order.findByIdAndUpdate(req.params.id,{status:req.body.status},{new:true});if(!order)return res.status(404).json({message:'Order not found'});res.json(order);}catch(e){next(e);}});
+export default router;
