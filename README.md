@@ -1,8 +1,6 @@
 # OneForAll — MERN starter project
 
-A React + Vite frontend and Express + MongoDB API inspired by the supplied OneForAll website screenshots. Includes a responsive landing page, searchable product catalog, category filters, cart state, savings calculator, FAQ accordion, bulk enquiry form, newsletter signup, order creation, admin login endpoint, and protected product/order/lead API routes.
-
-> This is a starter implementation, not a finished production commerce platform. Product images and sample prices are illustrative; replace them with your own approved assets and current rates. Checkout currently supports cash-on-delivery only. Do not take real payments until a payment provider, order notifications, and production security review are added.
+A React frontend and Express + MongoDB API  OneForAll website . Includes a responsive landing page, searchable product catalog, category filters, cart state, savings calculator, FAQ accordion, bulk enquiry form, newsletter signup, order creation, admin login endpoint, and protected product/order/lead API routes.
 
 ## Requirements
 - Node.js 20 LTS or newer
