@@ -46,8 +46,7 @@ const productImages = {
   "https://static.wixstatic.com/media/a962c7_9190f0d56ca748dd89921aa88e0559f9~mv2.jpg/v1/fit/w_500%2Ch_500%2Cq_90/file.jpg",
 
 "detergent":
-  "https://www.tatparcart.com/9080-large_default/surf-excel-easy-wash-1-kg.jpg",
-
+  "https://www.starquik.com/cdn/shop/files/SQ102502_8e8c128c-f16e-49e5-bfef-751e1aa1ae70.jpg?v=1751628438",
   // Fruits
   apples:
     "https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=600",
